@@ -1,15 +1,7 @@
 {
   "source": "goodreads",
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "currentlyReading": [
-    {
-      "id": "52454426",
-      "title": "Devolution: A Firsthand Account of the Rainier Sasquatch Massacre",
-      "author": "Max Brooks",
-      "link": "https://www.goodreads.com/book/show/52454426",
-      "cover": "assets/books/covers/52454426.jpg",
-      "genre": "Mystery & thriller"
-    },
     {
       "id": "126918599",
       "title": "Empire of the Damned",
@@ -1985,6 +1977,16 @@
     }
   ],
   "books": [
+    {
+      "id": "52454426",
+      "title": "Devolution: A Firsthand Account of the Rainier Sasquatch Massacre",
+      "author": "Max Brooks",
+      "rating": 4,
+      "dateRead": "",
+      "seen": "2026-12-01",
+      "link": "https://www.goodreads.com/book/show/52454426",
+      "genre": "Mystery & thriller"
+    },
     {
       "id": "222376983",
       "title": "Among the Burning Flowers",
