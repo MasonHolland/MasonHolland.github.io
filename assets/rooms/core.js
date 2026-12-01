@@ -366,11 +366,16 @@ export const panel = $("panel");
 export let panelOpen = false;
 export let lastFocus = null;
 
-export function showPanel({ title, meta, html }) {
+let panelOnClose = null;   // called once when the panel shuts (or another replaces it)
+
+export function showPanel({ title, meta, html, onClose }) {
+  if (panelOnClose) { const f = panelOnClose; panelOnClose = null; f(); }
+  panelOnClose = onClose || null;
   $("panelTitle").textContent = title;
   $("panelMeta").textContent = meta || "";
   $("panelBody").innerHTML = html || "";
   panel.hidden = false;
+  panel.scrollTop = 0;
   panelOpen = true;
   lastFocus = document.activeElement;
   hintEl.classList.remove("on");
@@ -380,6 +385,7 @@ export function showPanel({ title, meta, html }) {
 export function closePanel() {
   panel.hidden = true;
   panelOpen = false;
+  if (panelOnClose) { const f = panelOnClose; panelOnClose = null; f(); }
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
 $("panelClose").addEventListener("click", closePanel);
@@ -517,8 +523,9 @@ export function createRoom(key, { angle, H, label, wall, floor, ceil, front, bou
   skin.position.z = -HALL_IN;
   g.add(skin);
 
-  // a pair of arched doors at the hall end of the hallway. They swing open into the hallway as you
-  // come near (room.js). While they're shut the room behind isn't drawn, which keeps the hall quick.
+  // a pair of arched doors on the hall side of the doorway. They swing out into the hall as you come
+  // near (room.js): swinging into the hallway, the tall middle of each door would pass through its
+  // vaulted ceiling. While they're shut the room behind isn't drawn, which keeps the hall quick.
   // doorStyle picks a look from DOOR_LOOKS; without one they're the hall's plank doors with iron straps
   const doorMat = hallLook.doorMat || mat(0x5a3a26, { roughness: 0.6 });
   const iron = mat(0x2a2a2c, { metalness: 0.6, roughness: 0.5 });
@@ -547,7 +554,7 @@ export function createRoom(key, { angle, H, label, wall, floor, ceil, front, bou
       sh.absarc(-hw, SPRING, hw, 0, Math.PI / 2, false); sh.lineTo(-hw, 0);
     }
     const pivot = new THREE.Group();
-    pivot.position.set(side * hw, 0, -HALL_IN - 0.1);
+    pivot.position.set(side * hw, 0, -HALL_IN + 0.13);   // just in front of the doorway's frame
     g.add(pivot);
     pivot.add(new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false, curveSegments: 20 }), leafMat(side)));
     const inward = side < 0 ? 1 : -1;   // towards the middle, where the doors meet

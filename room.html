@@ -111,9 +111,11 @@
     #panel a { color: var(--oxblood); font-weight: 500; }
     #panel .item { border-top: 1px solid rgba(27, 37, 48, 0.18); padding-top: 0.9rem; margin-top: 0.9rem; }
     #panel .item h3 { font: 600 1.125rem var(--display); margin: 0 0 0.2rem; }
+    /* stays in the top corner while the panel scrolls */
     #panel .close {
-      position: absolute; top: 0.75rem; right: 0.75rem; width: 2.25rem; height: 2.25rem;
-      border-radius: 50%; border: 1px solid rgba(27,37,48,0.25); background: transparent;
+      position: sticky; top: 0; float: right; z-index: 1; margin: -1rem -1rem 0 0.5rem; width: 2.25rem; height: 2.25rem;
+      border-radius: 50%; border: 1px solid rgba(27,37,48,0.25); background: var(--paper);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
       font: 600 1.25rem/1 var(--display); color: var(--ink); cursor: pointer;
     }
     #panel :focus-visible { outline-color: var(--oxblood); }

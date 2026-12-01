@@ -13,6 +13,91 @@ function clickable(parent, w, h, d, x, y, z, title, text) {
   interactables.push({ mesh: hit, hint: title, open: () => showPanel({ title, meta: "", html: `<p>${text}</p>` }) });
 }
 
+/* ---------- model airliner ---------- */
+
+/** A flat outline (points as [x, y]) extruded `depth` thick and centred on its thickness. */
+function slab(points, depth, material) {
+  const s = new THREE.Shape();
+  points.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+  const geo = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false });
+  geo.translate(0, 0, -depth / 2);
+  return new THREE.Mesh(geo, material);
+}
+
+/**
+ * A desk model of a twin-engined narrow-body airliner (737-style), about 33 cm long and 30 cm across
+ * the wings: a white body with a dark cheatline and cabin windows, a rounded nose with cockpit
+ * windows, swept low wings with winglets and an engine under each, a swept fin and tailplane, and
+ * tricycle wheels. Plain livery, no airline. The nose points along +x; it stands on its wheels at y = 0.
+ */
+function toyPlane() {
+  const g = new THREE.Group();
+  const white = mat(0xf4f5f7, { roughness: 0.35 }), grey = mat(0xc4c9cf, { roughness: 0.4, metalness: 0.3 });
+  const navy = mat(0x1d3557, { roughness: 0.4 }), dark = mat(0x16191d, { roughness: 0.3 });
+  const wheelMat = mat(0x1b1b1d, { roughness: 0.8 });
+  const Y = 0.05, R = 0.021;   // the body's centre height above the shelf, and its radius
+  // a cylinder lying nose to tail, its first radius towards the nose
+  const along = (m) => { m.rotation.z = -Math.PI / 2; return m; };
+  const side = (dy) => Math.sqrt(R * R - dy * dy) + 0.0004;   // the body's side, dy above its centre
+
+  // body: a long tube, a rounded nose, and a tail cone that sweeps up to the fin
+  along(cyl(R, R, 0.22, white, 0, Y, 0, g, 24));
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(R, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), white);
+  nose.rotation.z = -Math.PI / 2;
+  nose.scale.set(1, 1.9, 1);   // scale along the sphere's own axis, which now points +x
+  nose.position.set(0.11, Y, 0);
+  g.add(nose);
+  const tail = cyl(R, 0.005, 0.085, white, -0.152, Y + 0.007, 0, g, 24);
+  tail.rotation.z = -Math.PI / 2 - 0.16;   // tilted so the cone's tip rides up
+  // a navy cheatline and a row of cabin windows down each side, and the cockpit windows
+  [-1, 1].forEach((sz) => {
+    box(0.22, 0.004, 0.002, navy, 0, Y - 0.002, sz * side(0.002), g);
+    for (let i = 0; i < 16; i++) box(0.0035, 0.004, 0.002, dark, 0.085 - i * 0.0115, Y + 0.007, sz * side(0.007), g);
+    const cockpit = box(0.02, 0.007, 0.004, dark, 0.126, Y + 0.011, sz * 0.0155, g);
+    cockpit.rotation.y = sz * 0.45;
+  });
+  // navy belly
+  along(cyl(R * 0.98, R * 0.98, 0.2, navy, 0, Y - 0.0015, 0, g, 24));
+
+  // wings: swept back from the lower body, with a slight upward tilt and winglets
+  const wingOutline = [[0.045, 0], [-0.035, 0.15], [-0.058, 0.15], [-0.032, 0.03], [-0.035, 0]];
+  [-1, 1].forEach((sz) => {
+    const w = slab(wingOutline.map(([x, y]) => [x, y * sz]), 0.005, white);
+    w.rotation.x = Math.PI / 2 - sz * 0.07;   // flat, its outline's y pointing along z, a little dihedral
+    w.position.set(0, Y - 0.013, 0);
+    g.add(w);
+    const winglet = slab([[0, 0], [-0.022, 0], [-0.03, 0.026], [-0.02, 0.026]], 0.003, navy);
+    winglet.position.set(-0.033, Y - 0.013 + 0.15 * Math.sin(0.07) + 0.002, sz * 0.149);
+    g.add(winglet);
+    // the engine under each wing: a nacelle on a short pylon, with a dark intake
+    const ex = 0.03, ez = sz * 0.056, ey = Y - 0.03;
+    along(cyl(0.012, 0.0105, 0.048, grey, ex, ey, ez, g, 18));
+    along(cyl(0.0095, 0.0095, 0.002, dark, ex + 0.0245, ey, ez, g, 18));
+    box(0.03, 0.012, 0.003, white, ex - 0.006, ey + 0.012, ez, g);
+  });
+
+  // the tail: a swept navy fin and a swept tailplane either side
+  const fin = slab([[-0.115, 0], [-0.165, 0.072], [-0.185, 0.072], [-0.168, 0]], 0.004, navy);
+  fin.position.set(0, Y + R - 0.008, 0);
+  g.add(fin);
+  [-1, 1].forEach((sz) => {
+    const tp = slab([[-0.14, 0], [-0.172, 0.06], [-0.186, 0.06], [-0.175, 0]].map(([x, y]) => [x, y * sz]), 0.003, white);
+    tp.rotation.x = Math.PI / 2 - sz * 0.1;
+    tp.position.set(0, Y + 0.008, 0);
+    g.add(tp);
+  });
+
+  // tricycle wheels: one pair under the nose, two pairs under the wings
+  const leg = (x, z, h) => {
+    box(0.003, h, 0.003, grey, x, h / 2 + 0.006, z, g);
+    const wh = cyl(0.0065, 0.0065, 0.006, wheelMat, x, 0.0065, z, g, 14);
+    wh.rotation.x = Math.PI / 2;
+  };
+  leg(0.09, 0, Y - R - 0.004);
+  [-1, 1].forEach((sz) => leg(-0.015, sz * 0.03, Y - R));
+  return g;
+}
+
 /* ---------- climbing ---------- */
 
 /** One down-turned climbing shoe: heel at x = 0, toe towards +x, standing on y = 0, centred in z. */
@@ -318,6 +403,13 @@ export function fillHobbyShelf(shelf, { rowH }, boardGames = []) {
     shelf.add(r);
   }
   clickable(shelf, 0.4, 0.12, 0.3, 0.42, floor(2) + 0.06, 0.03, "Chainmail", "Needle-nose pliers, loose rings and a small piece of chainmail in progress.");
+
+  // beside it, a model airliner on its wheels, nose turned towards the room
+  const plane = toyPlane();
+  plane.position.set(-0.12, floor(2), 0.02);
+  plane.rotation.y = 0.55;
+  shelf.add(plane);
+  clickable(shelf, 0.36, 0.13, 0.32, -0.12, floor(2) + 0.065, 0.02, "Model plane", "A model Boeing 737.");
 
   // rows 3 and 4: board games
   shelveBoardGames(shelf, boardGames, [3, 4], floor, rowH);

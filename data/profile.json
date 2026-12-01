@@ -17,6 +17,12 @@
       "url": "https://github.com/MasonHolland"
     }
   ],
+  "organizations": [
+    {
+      "name": "Aetna, a CVS Company",
+      "about": "Aetna, part of CVS Health, is one of the largest health insurers in the United States, covering medical, pharmacy and dental plans for employers, individuals and Medicare. Its member website is where members check their coverage, find doctors, follow claims and manage their plans, and it serves more than 20 million people."
+    }
+  ],
   "experience": [
     {
       "role": "Senior Web Developer",
@@ -24,6 +30,7 @@
       "location": "Denver, Colorado, USA",
       "start": "Oct 2022",
       "end": "Jun 2026",
+      "after": "Then I moved to Australia.",
       "summary": "Front-end and full-stack engineering for the Aetna member website and internal developer tools.",
       "highlights": [
         "Engineered and maintained features for the Aetna member website, serving over 20 million users, with a focus on scalability, reliability and rigorous accessibility standards.",

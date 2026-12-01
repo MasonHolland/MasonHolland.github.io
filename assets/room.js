@@ -235,7 +235,11 @@ function showRooms(inRoom) {
   const id = vis.join(",");
   if (id === shownSet) return;
   shownSet = id;
-  for (const [k, room] of Object.entries(rooms)) room.group.visible = vis.includes(k);
+  for (const [k, room] of Object.entries(rooms)) {
+    const was = room.group.visible;
+    room.group.visible = vis.includes(k);
+    if (was && !room.group.visible && room.onHide) room.onHide();   // e.g. stop a playing video
+  }
   // heavy things (like hundreds of game covers) load the first time a room comes into view
   vis.forEach((k) => { const room = rooms[k]; if (room.onEnter) { const once = room.onEnter; room.onEnter = null; once(); } });
 }
@@ -256,8 +260,8 @@ function updateDoors(dt) {
     if (next === d.open) continue;
     d.open = next;
     const a = (1 - Math.cos(next * Math.PI)) / 2 * DOOR_SWING;   // eased
-    d.left.rotation.y = a;
-    d.right.rotation.y = -a;
+    d.left.rotation.y = -a;   // outwards, into the hall
+    d.right.rotation.y = a;
   }
 }
 const clock = new THREE.Clock();

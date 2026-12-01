@@ -128,18 +128,50 @@ export const GENRE_COLORS = {
 const NO_GENRE = "#7d6a55";
 const genreColor = (g) => GENRE_COLORS[g] || NO_GENRE;
 
-/** Keep each series together, in series order, where its most recent book would have been. */
+/**
+ * Which series a book is in, and its number: the synced series if it has one, otherwise read from
+ * a title like "Berserk, Vol. 37" or "The Sandman, Vol. 4: Season of Mists" (books from the
+ * Goodreads export carry no series). { name, no } or null.
+ */
+const SERIES_IN_TITLE = /^(.+?),?\s+(?:vol\.?|volume|book|part|#)\s*(\d+)\b/i;
+function seriesOf(b) {
+  if (b.series) return { name: b.series, no: b.seriesNo ?? 0 };
+  const m = String(b.title || "").match(SERIES_IN_TITLE);
+  return m ? { name: m[1].trim(), no: +m[2] } : null;
+}
+
+/**
+ * Keep each series together, in series order, where its most recent book would have been. Books
+ * titled "<series>: something" with no number (like "The Sandman: Endless Nights") join their series
+ * after the numbered ones. Every book in a series shares one spine colour, from the genre most of
+ * them have, so a series reads as one run on the shelf.
+ */
 function seriesGroups(list) {
+  const known = new Set(list.map(seriesOf).filter(Boolean).map((s) => s.name.toLowerCase()));
+  const info = (b) => {
+    const s = seriesOf(b);
+    if (s) return s;
+    const prefix = String(b.title || "").split(":")[0].trim();
+    return prefix !== b.title && known.has(prefix.toLowerCase()) ? { name: prefix, no: 9999 } : null;
+  };
   const groups = [], byName = new Map();
   for (const b of list) {
-    const key = b.series ? b.series.toLowerCase() : null;
-    if (key && byName.has(key)) { byName.get(key).push(b); continue; }
-    const grp = [b];
+    const s = info(b);
+    const key = s ? s.name.toLowerCase() : null;
+    const item = { b, no: s ? s.no : 0 };
+    if (key && byName.has(key)) { byName.get(key).push(item); continue; }
+    const grp = [item];
     groups.push(grp);
     if (key) byName.set(key, grp);
   }
-  groups.forEach((grp) => grp.sort((a, b) => (a.seriesNo ?? 0) - (b.seriesNo ?? 0)));
-  return groups;
+  return groups.map((grp) => {
+    grp.sort((a, b) => a.no - b.no);
+    if (grp.length < 2) return grp.map((x) => x.b);
+    const counts = {};
+    grp.forEach(({ b }) => { if (b.genre) counts[b.genre] = (counts[b.genre] || 0) + 1; });
+    const genre = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+    return grp.map(({ b }) => (genre ? { ...b, genre } : b));
+  });
 }
 
 /** A spine in a w x h box: the genre colour, two bands and the title running up it. */

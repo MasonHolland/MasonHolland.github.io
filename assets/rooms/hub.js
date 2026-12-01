@@ -76,6 +76,7 @@ function buildPigeon(x, z) {
   // the pigeon, perched in the middle of the bar and facing forward (+z)
   const bird = new THREE.Group();
   bird.position.set(-0.04, 1.29, 0);
+  bird.scale.setScalar(1.05);
   st.add(bird);
   const grey = mat(0x9aa2b0, { roughness: 0.7 }), wingM = mat(0x7d8696, { roughness: 0.7 });   // wingM: the tail
   const neckM = mat(0x4f7d6e, { metalness: 0.55, roughness: 0.3, emissive: 0x2a1840, emissiveIntensity: 0.4 });
@@ -86,7 +87,7 @@ function buildPigeon(x, z) {
   };
   const body = ell(0.1, 0.82, 0.78, 1.3, grey, 0, 0.1, -0.01);
   body.rotation.x = 0.35;                                          // chest up, tail down
-  ell(0.054, 1, 1.12, 0.95, neckM, 0, 0.165, 0.075);              // the shimmering neck
+  ell(0.046, 1, 1.12, 0.95, neckM, 0, 0.17, 0.075);               // the shimmering neck
   // folded wings with the two black wing bars painted on, so they follow the wing's curve.
   // The sphere is turned so its poles point front and back: the texture's top is the front.
   const wingTex = canvasTex(64, 128, (ctx, w, h) => {
@@ -122,14 +123,15 @@ function buildPigeon(x, z) {
     ell(0.006, 1, 1, 0.6, basic(0x0d0d0d), sd * 0.046, 0.012, 0.022, head);
   });
 
-  // pink legs gripping the bar, and a brass message tube on one leg with a rolled note
+  // pink legs standing on top of the bar (the bar's top is just under the bird's origin), and a
+  // brass message tube on one leg with a rolled note
   const legM = mat(0xc4545a, { roughness: 0.6 });
   [-1, 1].forEach((sd) => {
-    cyl(0.008, 0.008, 0.05, legM, sd * 0.03, 0.015, 0.0, bird, 8);
-    [-0.5, 0, 0.5].forEach((a) => { const toe = box(0.006, 0.006, 0.035, legM, sd * 0.03 + Math.sin(a) * 0.01, -0.005, 0.015, bird); toe.rotation.y = a; });
+    cyl(0.008, 0.008, 0.045, legM, sd * 0.03, 0.03, 0.0, bird, 8);
+    [-0.5, 0, 0.5].forEach((a) => { const toe = box(0.006, 0.006, 0.035, legM, sd * 0.03 + Math.sin(a) * 0.01, 0.009, 0.015, bird); toe.rotation.y = a; });
   });
-  cyl(0.013, 0.013, 0.045, brass, 0.042, 0.02, 0.0, bird, 12);
-  cyl(0.008, 0.008, 0.02, mat(0xf2ead6, { roughness: 1 }), 0.042, 0.05, 0.0, bird, 8);
+  cyl(0.013, 0.013, 0.04, brass, 0.042, 0.035, 0.0, bird, 12);
+  cyl(0.008, 0.008, 0.02, mat(0xf2ead6, { roughness: 1 }), 0.042, 0.062, 0.0, bird, 8);
 
   // now and then the pigeon bobs its head and glances round
   animations.push((t) => {

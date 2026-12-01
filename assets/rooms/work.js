@@ -1,6 +1,6 @@
 /* WORK room (12 o'clock): a bright, minimal home office. */
 import * as THREE from "three";
-import { DOOR_ANGLES, NEAR, RD, RW, animations, basic, box, canvasTex, careerBeforeTech, createRoom, loadProjects, cyl, esc, fitText, frontBox, hintEl, interactables, makePlant, mat, noise, profile, projectsHtml, rand, resumeHtml, rooms, safeUrl, showPanel, wrapText } from "./core.js";
+import { DOOR_ANGLES, NEAR, RD, RW, basic, box, canvasTex, careerBeforeTech, createRoom, loadProjects, cyl, esc, fitText, frontBox, hintEl, interactables, makePlant, mat, noise, profile, projectsHtml, rand, resumeHtml, rooms, safeUrl, showPanel, wrapText } from "./core.js";
 import { plasterTex } from "./shared.js";
 import { perthSkylineTexture } from "./about.js";
 import { BRAND, OUTLINE } from "./skill-icons.js";
@@ -405,6 +405,19 @@ const sans = "'Bricolage Grotesque', Arial, sans-serif", serifFont = "'Literata'
 /** A project's screenshots (paths), skipping blanks. */
 const screenshotsOf = (p) => (p.screenshots || []).filter(Boolean);
 
+/** Text broken into lines no wider than maxW in the given font (sets ctx.font). */
+function lines(ctx, text, font, maxW) {
+  ctx.font = font;
+  const out = [];
+  let line = "";
+  for (const word of String(text || "").split(/\s+/).filter(Boolean)) {
+    const next = line ? line + " " + word : word;
+    if (line && ctx.measureText(next).width > maxW) { out.push(line); line = word; } else line = next;
+  }
+  if (line) out.push(line);
+  return out;
+}
+
 /** Load an image once; later calls get the same promise. */
 const imageCache = new Map();
 function loadImage(src) {
@@ -482,24 +495,37 @@ function bigScreen(g, x, y, z, rotY, W, H) {
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     ctx.fillStyle = "#7fc4ff"; ctx.font = `600 32px ${sans}`;
     ctx.fillText((p.soon ? "Coming soon" : "What it does" + (p.year ? " · " + p.year : "")).toUpperCase(), textX, 190);
-    ctx.fillStyle = "#f2f5f8"; ctx.font = `800 74px ${sans}`;
-    const ty = wrapText(ctx, p.title || "", textX, 280, textW, 80, 2);
-    ctx.fillStyle = "#d3dde7"; ctx.font = `500 38px ${serifFont}`;
-    const by = wrapText(ctx, p.blurb || p.summary || "", textX, ty + 40, textW, 54, 7);
-    // tags as little chips
-    let cx = textX, cy = Math.min(by + 40, SH - 170);
-    ctx.font = `600 28px ${sans}`;
-    (p.tags || []).slice(0, 6).forEach((t) => {
-      const tw = ctx.measureText(t).width + 36;
+    // the title, the whole blurb and the tags must all fit above the footer: lay them out at full
+    // size, and if they run too long, try again a little smaller until they do
+    const tags = (p.tags || []).slice(0, 6), text = p.blurb || p.summary || "";
+    let k = 1, L;
+    for (;; k -= 0.05) {
+      L = { tl: lines(ctx, p.title || "", `800 ${Math.round(74 * k)}px ${sans}`, textW), bl: lines(ctx, text, `500 ${Math.round(38 * k)}px ${serifFont}`, textW) };
+      L.titleY = 190 + 88 * k;
+      L.blurbY = L.titleY + (L.tl.length - 1) * 80 * k + 34 + 44 * k;
+      L.tagY = L.blurbY + (L.bl.length - 1) * 54 * k + 30 + 40 * k;
+      const end = tags.length ? L.tagY + 16 * k : L.blurbY + (L.bl.length - 1) * 54 * k;
+      if (end <= SH - 125 || k <= 0.4) break;
+    }
+    ctx.fillStyle = "#f2f5f8"; ctx.font = `800 ${Math.round(74 * k)}px ${sans}`;
+    L.tl.forEach((line, i) => ctx.fillText(line, textX, L.titleY + i * 80 * k));
+    ctx.fillStyle = "#d3dde7"; ctx.font = `500 ${Math.round(38 * k)}px ${serifFont}`;
+    L.bl.forEach((line, i) => ctx.fillText(line, textX, L.blurbY + i * 54 * k));
+    // tags as little chips, as many as fit on the row
+    let cx = textX;
+    const cy = L.tagY;
+    ctx.font = `600 ${Math.round(28 * k)}px ${sans}`;
+    tags.forEach((t) => {
+      const tw = ctx.measureText(t).width + 36 * k;
       if (cx + tw > textX + textW) return;
       ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(cx, cy - 34, tw, 48, 24); ctx.stroke();
-      ctx.fillStyle = "#c6d2de"; ctx.fillText(t, cx + 18, cy);
+      ctx.beginPath(); ctx.roundRect(cx, cy - 34 * k, tw, 48 * k, 24 * k); ctx.stroke();
+      ctx.fillStyle = "#c6d2de"; ctx.fillText(t, cx + 18 * k, cy);
       cx += tw + 12;
     });
     if (!p.soon) {
       const what = [safeUrl(p.url) && "the live site", screenshotsOf(p).length && "screenshots", p.video && "a demo video"].filter(Boolean);
-      const foot = what.length ? "Buttons below: " + what.join(", ") + " · click the screen for details" : "Click the screen for details";
+      const foot = (what.length ? "Buttons below: " + what.join(", ") + " · " : "") + "More about it: the button above the screen";
       ctx.fillStyle = "#8a96a6"; fitFont(ctx, foot, 500, 30, serifFont, textW);
       ctx.fillText(foot, textX, SH - 80);
     }
@@ -517,7 +543,7 @@ function bigScreen(g, x, y, z, rotY, W, H) {
     fitFont(ctx, cap, 700, 34, sans, SW * 0.55);
     ctx.fillText(cap, 40, SH - barH / 2);
     ctx.fillStyle = "#9fb0c2"; ctx.textAlign = "right"; ctx.font = `500 30px ${serifFont}`;
-    ctx.fillText(`Screenshot ${i + 1} of ${n}` + (n > 1 ? " · press Screenshots again for the next" : ""), SW - 40, SH - barH / 2);
+    ctx.fillText(`Screenshot ${i + 1} of ${n}` + (n > 1 ? " · use the arrows at the sides" : ""), SW - 40, SH - barH / 2);
     ctx.textBaseline = "alphabetic";
     done();
   };
@@ -531,34 +557,41 @@ function bigScreen(g, x, y, z, rotY, W, H) {
     done();
   };
 
+  // a demo video plays on its own plane in front of the screen, shaped to the video (the screen
+  // behind shows dark bars either side, and the caption bar). The video's frames go straight to the
+  // graphics card, rather than being redrawn onto the big screen canvas every frame.
+  const BAR = (80 / SH) * H;   // the caption bar's height in metres
+  const vMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const vPlane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), vMat);
+  vPlane.position.z = 0.055;
+  vPlane.visible = false;
+  tv.add(vPlane);
+  const videoBackdrop = (p) => {
+    ctx.fillStyle = "#0b1118"; ctx.fillRect(0, 0, SW, SH);
+    ctx.fillStyle = "rgba(20,32,44,0.95)"; ctx.fillRect(0, SH - 80, SW, 80);
+    ctx.fillStyle = "#f2f5f8"; ctx.font = `700 34px ${sans}`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText(p.title + ": demo", 40, SH - 40);
+    ctx.fillStyle = "#9fb0c2"; ctx.textAlign = "right"; ctx.font = `500 30px ${serifFont}`;
+    ctx.fillText("Press Demo video again to stop", SW - 40, SH - 40);
+    ctx.textBaseline = "alphabetic";
+    done();
+  };
   const stopVideo = () => {
+    vPlane.visible = false;
+    if (vMat.map) { vMat.map.dispose(); vMat.map = null; vMat.needsUpdate = true; }
     if (!video) return;
     video.pause(); video.removeAttribute("src"); video.load(); video = null;
   };
-
-  // while a video plays, draw each frame onto the screen as big as fits, with bars either side (demo
-  // videos are often phone-shaped), and a caption bar like the screenshots have
-  let lastFrame = -1;
-  animations.push(() => {
-    if (mode !== "video" || !video || video.readyState < 2 || video.currentTime === lastFrame) return;
-    lastFrame = video.currentTime;
-    const barH = 80, vw = video.videoWidth, vh = video.videoHeight;
-    if (!vw || !vh) return;
-    const s = Math.min(SW / vw, (SH - barH) / vh), iw = vw * s, ih = vh * s;
-    ctx.fillStyle = "#0b1118"; ctx.fillRect(0, 0, SW, SH - barH);
-    ctx.drawImage(video, (SW - iw) / 2, (SH - barH - ih) / 2, iw, ih);
-    if (!videoCaption) {
-      videoCaption = true;
-      ctx.fillStyle = "rgba(20,32,44,0.95)"; ctx.fillRect(0, SH - barH, SW, barH);
-      ctx.fillStyle = "#f2f5f8"; ctx.font = `700 34px ${sans}`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.fillText(current.title + ": demo", 40, SH - barH / 2);
-      ctx.fillStyle = "#9fb0c2"; ctx.textAlign = "right"; ctx.font = `500 30px ${serifFont}`;
-      ctx.fillText("Press Demo video again to stop", SW - 40, SH - barH / 2);
-      ctx.textBaseline = "alphabetic";
-    }
-    done();
-  });
-  let videoCaption = false;
+  // the project's details over the screen: a playing demo video pauses while they're open, and
+  // carries on when they're closed
+  const detailsPanel = (p) => {
+    const v = video;
+    if (v) v.pause();
+    showPanel({
+      title: p.title, meta: p.year || "Project", html: projectsHtml([p]),
+      onClose: () => { if (v && v === video) v.play().catch(() => {}); },
+    });
+  };
 
   /* -- the buttons under the screen -- */
   const BW = 0.68, BH = 0.17;
@@ -571,23 +604,29 @@ function bigScreen(g, x, y, z, rotY, W, H) {
       c.strokeRect(-s * 0.5, -s * 0.4, s, s * 0.8);
       c.beginPath(); c.arc(s * 0.18, -s * 0.12, s * 0.1, 0, Math.PI * 2); c.fill();
       c.beginPath(); c.moveTo(-s * 0.45, s * 0.35); c.lineTo(-s * 0.12, -s * 0.02); c.lineTo(s * 0.12, s * 0.2); c.lineTo(s * 0.25, s * 0.08); c.lineTo(s * 0.45, s * 0.35); c.stroke();
+    } else if (kind === "info") {   // an "i" in a circle
+      c.beginPath(); c.arc(0, 0, s * 0.45, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.arc(0, -s * 0.2, s * 0.06, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.moveTo(0, -s * 0.02); c.lineTo(0, s * 0.24); c.stroke();
     } else {   // play
       c.beginPath(); c.moveTo(-s * 0.3, -s * 0.45); c.lineTo(s * 0.45, 0); c.lineTo(-s * 0.3, s * 0.45); c.closePath(); c.fill();
     }
     c.restore();
   };
+  // three under the screen, and one above it for the details of the project on screen
   const buttons = [
-    { key: "live", label: "Visit live site" },
-    { key: "shots", label: "Screenshots" },
-    { key: "video", label: "Demo video" },
-  ].map((b, i) => {
+    { key: "live", label: "Visit live site", x: -(BW + 0.1), y: -H / 2 - 0.19, w: BW },
+    { key: "shots", label: "Screenshots", x: 0, y: -H / 2 - 0.19, w: BW },
+    { key: "video", label: "Demo video", x: BW + 0.1, y: -H / 2 - 0.19, w: BW },
+    { key: "info", label: "About this project", x: 0, y: H / 2 + 0.19, w: 0.95 },
+  ].map((b) => {
     const bc = document.createElement("canvas");
-    bc.width = 512; bc.height = Math.round((512 * BH) / BW);
+    bc.width = Math.round(512 * (b.w / BW)); bc.height = Math.round((512 * BH) / BW);
     const btex = new THREE.CanvasTexture(bc);
     btex.colorSpace = THREE.SRGBColorSpace;
     const fm = new THREE.MeshStandardMaterial({ map: btex, roughness: 0.5, emissive: 0xffffff, emissiveMap: btex, emissiveIntensity: 0.2 });
-    const mesh = new THREE.Mesh(frontBox(BW, BH, 0.025), [mat(0x1d2b38, { roughness: 0.5 }), fm]);
-    mesh.position.set((i - 1) * (BW + 0.1), -H / 2 - 0.19, 0.0125);
+    const mesh = new THREE.Mesh(frontBox(b.w, BH, 0.025), [mat(0x1d2b38, { roughness: 0.5 }), fm]);
+    mesh.position.set(b.x, b.y, 0.0125);
     tv.add(mesh);
     const item = { ...b, mesh, mat: fm, base: 0.2, hint: "", canvas: bc, tex: btex, open: () => press(item) };
     interactables.push(item);
@@ -595,11 +634,12 @@ function bigScreen(g, x, y, z, rotY, W, H) {
   });
   const available = (key) => {
     if (!current || current.soon) return false;
+    if (key === "info") return true;
     if (key === "live") return !!safeUrl(current.url);
     if (key === "shots") return screenshotsOf(current).length > 0;
     return !!current.video;
   };
-  const paintButtons = () => {
+  let paintButtons = () => {
     buttons.forEach((b) => {
       const c = b.canvas.getContext("2d"), w = b.canvas.width, h = b.canvas.height;
       const on = available(b.key), active = on && mode === b.key;
@@ -612,10 +652,39 @@ function bigScreen(g, x, y, z, rotY, W, H) {
       b.tex.needsUpdate = true;
       b.hint = !current ? b.label + ": pick a project on the board first"
         : !on ? b.label + ": not available for " + current.title
+        : b.key === "info" ? "Read more about " + current.title
         : b.key === "live" ? "Open " + current.title + " in a new tab"
-        : b.key === "shots" ? (mode === "shots" ? "Next screenshot" : "Show screenshots on the screen")
+        : b.key === "shots" ? (mode === "shots" ? "Back to the overview" : "Show screenshots on the screen")
         : mode === "video" ? "Stop the demo video" : "Play the demo video";
     });
+    // the arrows show while there's more than one screenshot to step through
+    const many = mode === "shots" && current && screenshotsOf(current).length > 1;
+    arrows.forEach((a) => { a.mesh.visible = many; });
+  };
+
+  // arrows over the left and right edges of the screen, for stepping through screenshots
+  const arrowTex = (dir) => canvasTex(128, 256, (c, w, h) => {
+    c.fillStyle = "rgba(10,16,24,0.55)"; c.beginPath(); c.arc(w / 2, h / 2, 52, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "#ffffff"; c.lineWidth = 12; c.lineCap = "round"; c.lineJoin = "round";
+    c.beginPath(); c.moveTo(w / 2 - dir * 12, h / 2 - 26); c.lineTo(w / 2 + dir * 14, h / 2); c.lineTo(w / 2 - dir * 12, h / 2 + 26); c.stroke();
+  });
+  const arrows = [-1, 1].map((dir) => {
+    const t = arrowTex(dir);
+    const am = new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.6, transparent: true, depthWrite: false });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.6), am);
+    mesh.position.set(dir * (W / 2 - 0.2), BAR / 2, 0.06);
+    mesh.visible = false;
+    tv.add(mesh);
+    const item = { mesh, mat: am, base: 0.6, hint: dir < 0 ? "Previous screenshot" : "Next screenshot", open: () => stepShot(dir) };
+    interactables.push(item);
+    return item;
+  });
+  const stepShot = (dir) => {
+    if (mode !== "shots" || !current) return;
+    const n = screenshotsOf(current).length;
+    token++;
+    shot = (shot + dir + n) % n;
+    showShot(current, shot);
   };
 
   const showShot = (p, i) => {
@@ -634,10 +703,13 @@ function bigScreen(g, x, y, z, rotY, W, H) {
     if (!available(b.key)) return;
     const p = current;
     if (b.key === "live") { window.open(safeUrl(p.url), "_blank", "noopener"); return; }
+    if (b.key === "info") { detailsPanel(p); return; }
     token++;
-    if (b.key === "shots") {
+    if (b.key === "shots" && mode === "shots") {
+      mode = "blurb"; showBlurb(p);   // pressed again: back to the overview
+    } else if (b.key === "shots") {
       stopVideo();
-      shot = mode === "shots" ? (shot + 1) % screenshotsOf(p).length : 0;
+      shot = 0;
       mode = "shots";
       showShot(p, shot);
     } else if (mode === "video") {
@@ -649,8 +721,19 @@ function bigScreen(g, x, y, z, rotY, W, H) {
       const mine = token;
       video = document.createElement("video");
       Object.assign(video, { src: p.video, muted: true, loop: true, playsInline: true, crossOrigin: "anonymous" });
-      videoCaption = false; lastFrame = -1;
-      video.play().catch(() => { if (mine === token) message("The video couldn't play", String(p.video)); });
+      const v = video;
+      v.addEventListener("playing", () => {
+        if (mine !== token || !v.videoWidth) return;
+        const sc = Math.min(W / v.videoWidth, (H - BAR) / v.videoHeight);
+        vPlane.scale.set(v.videoWidth * sc, v.videoHeight * sc, 1);
+        vPlane.position.y = BAR / 2;   // the middle of the space above the caption bar
+        const vt = new THREE.VideoTexture(v);
+        vt.colorSpace = THREE.SRGBColorSpace;
+        vMat.map = vt; vMat.needsUpdate = true;
+        vPlane.visible = true;
+        videoBackdrop(p);
+      }, { once: true });
+      v.play().catch(() => { if (mine === token) message("The video couldn't play", String(p.video)); });
     }
     paintButtons();
     refreshHint(b);
@@ -663,16 +746,29 @@ function bigScreen(g, x, y, z, rotY, W, H) {
     showBlurb(p);
     paintButtons();
   };
+  // keep the screen's own hint in step with what clicking it does
+  let screenItem = null;   // set below
+  const paintAll = paintButtons;
+  paintButtons = () => { paintAll(); if (screenItem) screenItem.hint = mode === "shots" ? "Next screenshot" : "Open the project on screen"; };
 
   idle();
   paintButtons();
-  interactables.push({
+  // clicking the screen itself: the next screenshot while they're showing, otherwise the details
+  screenItem = {
     mesh: screen, hint: "Open the project on screen",
-    open: () => current && !current.soon
-      ? showPanel({ title: current.title, meta: current.year || "Project", html: projectsHtml([current]) })
-      : loadProjects().then((list) => showPanel({ title: "Projects", meta: list.length + " projects", html: list.length ? projectsHtml(list) : "<p>Projects are coming soon.</p>" })),
-  });
+    open: () => mode === "shots" ? stepShot(1)
+      : current && !current.soon
+        ? detailsPanel(current)
+        : loadProjects().then((list) => showPanel({ title: "Projects", meta: list.length + " projects", html: list.length ? projectsHtml(list) : "<p>Projects are coming soon.</p>" })),
+  };
+  interactables.push(screenItem);
   show.setProjects = (list) => { projects = list; if (mode === "idle") idle(); };
+  // leaving the room: a demo video stops, and the screen goes back to the project's overview
+  show.stopVideo = () => {
+    if (mode !== "video") return;
+    token++; stopVideo();
+    mode = "blurb"; showBlurb(current); paintButtons();
+  };
   return show;
 }
 
@@ -711,8 +807,7 @@ function projectBoard(g, x, y, z, rotY, onPick) {
       ctx.fillStyle = "rgba(0,0,0,0.06)"; ctx.fillRect(0, h - 14, w, 14);
       ctx.fillStyle = "#c0392b"; ctx.beginPath(); ctx.arc(w / 2, 14, 8, 0, Math.PI * 2); ctx.fill();   // the pin
       ctx.fillStyle = p.soon ? "#7a8794" : "#1d2b38"; ctx.textAlign = "left"; ctx.font = `700 30px ${sans}`;
-      const yy = wrapText(ctx, p.title || "", 16, 62, w - 32, 34, 3);
-      if (p.year) { ctx.fillStyle = "#5a6a78"; ctx.font = `500 22px ${serifFont}`; ctx.fillText(String(p.year), 16, Math.min(yy + 8, h - 22)); }
+      wrapText(ctx, p.title || "", 16, 62, w - 32, 34, 4);
     });
     const nm = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.1 });
     const note = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.3), nm);
@@ -752,6 +847,16 @@ const courseItem = (a) => ({
 function timelineStories() {
   const courses = (profile.accolades || []).filter((a) => ["degree", "certificate"].includes(a.kind));
   const inTech = [...(profile.experience || []).map((e) => jobItem(e, "#2f6f8f")), ...courses.map(courseItem)].sort((a, b) => a.sort - b.sort);
+  // where the latest job has ended, a last milestone marks it
+  const last = [...(profile.experience || [])].sort((a, b) => when(b.end) - when(a.end))[0];
+  if (last && last.end && !/present|now|current/i.test(last.end) && when(last.end) > Math.max(...inTech.map((x) => x.sort))) {
+    const org = String(last.org || "").split(",")[0];
+    inTech.push({
+      sort: when(last.end), year: (String(last.end).match(/\d{4}/) || [""])[0], title: "Finished at " + org, sub: last.role, dates: last.end,
+      colour: "#7a8794", end: true, note: last.after || "",
+      html: `<p>My last role at ${esc(last.org)} was ${esc(last.role)}, until ${esc(last.end)}.</p>` + (last.after ? `<p>${esc(last.after)}</p>` : ""),
+    });
+  }
   const firstJob = Math.min(...(profile.experience || []).map((e) => when(e.start)).filter(Boolean), Infinity);
   const jobs = ((careerBeforeTech && careerBeforeTech.jobs) || []).filter((j) => j && j.role);
   const before = [
@@ -793,8 +898,13 @@ function timelineTrack(parent, items, heading, length) {
   const CW = Math.min(1.0, n > 1 ? step * 0.92 : 1.0), CH = CW * 0.586;
   items.forEach((it, i) => {
     const px = n > 1 ? -half + 0.55 + i * step : 0;
-    const dot = cyl(0.065, 0.065, 0.02, mat(it.colour, { roughness: 0.4 }), px, LINE_Y, 0.014, t, 24);
+    const dot = cyl(0.065, 0.065, 0.02, mat(it.end ? 0xf4f3f0 : it.colour, { roughness: 0.4 }), px, LINE_Y, 0.014, t, 24);
     dot.rotation.x = Math.PI / 2;
+    if (it.end) {   // an end: a hollow dot
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.012, 8, 28), mat(it.colour, { roughness: 0.4 }));
+      ring.position.set(px, LINE_Y, 0.025);
+      t.add(ring);
+    }
     const yTex = canvasTex(256, 96, (ctx, w, h) => {
       ctx.fillStyle = it.colour; ctx.font = `800 64px ${sans}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(it.year, w / 2, h / 2);
@@ -811,6 +921,10 @@ function timelineTrack(parent, items, heading, length) {
       const y1 = wrapText(ctx, it.title, 28, 70, w - 56, 44, 2);
       ctx.fillStyle = "#4a5a68"; fitFont(ctx, it.sub || "", 500, 28, serifFont, w - 56);
       ctx.fillText(it.sub || "", 28, y1 + 22);
+      if (it.note) {   // the end marker's line about what came next
+        ctx.fillStyle = "#2f6f8f"; fitFont(ctx, it.note, 600, 28, sans, w - 56);
+        ctx.fillText(it.note, 28, y1 + 64);
+      }
       ctx.fillStyle = "#7a8794"; fitFont(ctx, it.dates, 500, 24, serifFont, w - 56);
       ctx.fillText(it.dates, 28, h - 30);
     });
@@ -819,7 +933,35 @@ function timelineTrack(parent, items, heading, length) {
     cardMesh.position.set(px, LINE_Y - 0.17 - CH / 2, 0.012);
     t.add(cardMesh);
     interactables.push({ mesh: cardMesh, hint: "Read about: " + it.title, mat: cm, base: 0.15, open: () => showPanel({ title: it.title, meta: [it.sub, it.dates].filter(Boolean).join(" · "), html: it.html }) });
+    it.px = px;
   });
+
+  // a card under the cards for each company in profile.organizations, spanning its jobs there,
+  // saying what the company does
+  for (const org of profile.organizations || []) {
+    const mine = items.filter((it) => it.sub === org.name || (it.end && it.title.endsWith(String(org.name).split(",")[0])));
+    if (!mine.length || !org.about) continue;
+    const x0 = Math.min(...mine.map((m) => m.px)) - CW / 2, x1 = Math.max(...mine.map((m) => m.px)) + CW / 2;
+    const w = x1 - x0, h = 0.46, PX = 1400 / w;
+    const heading = "About " + String(org.name).split(",")[0];
+    const tex = canvasTex(1400, Math.round(h * PX), (ctx, cw, ch) => {
+      ctx.fillStyle = "#eef3f6"; ctx.fillRect(0, 0, cw, ch);
+      ctx.fillStyle = "#2f6f8f"; ctx.fillRect(0, 0, 12, ch);
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#1d2b38"; ctx.font = `800 44px ${sans}`;
+      ctx.fillText(heading, 44, 64);
+      // as large as fits: the whole explainer on the card
+      let size = 34, ls;
+      for (; size > 16; size -= 2) { ls = lines(ctx, org.about, `500 ${size}px ${serifFont}`, cw - 88); if (90 + ls.length * size * 1.35 <= ch - 22) break; }
+      ctx.fillStyle = "#33424f"; ctx.font = `500 ${size}px ${serifFont}`;
+      ls.forEach((line, i) => ctx.fillText(line, 44, 90 + size + i * size * 1.35));
+    });
+    const am = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.15 });
+    const card = new THREE.Mesh(frontBox(w, h, 0.02), [mat(0xeef3f6), am]);
+    card.position.set((x0 + x1) / 2, LINE_Y - 0.17 - CH - 0.08 - h / 2, 0.012);
+    t.add(card);
+    interactables.push({ mesh: card, hint: heading, mat: am, base: 0.15, open: () => showPanel({ title: org.name, meta: "", html: `<p>${esc(org.about)}</p>` }) });
+  }
   return t;
 }
 
@@ -1141,6 +1283,7 @@ export function buildWork() {
     show.setProjects(list);
     projectsScreen.paint(list.map((p) => p.title));
   });
+  rooms.work.onHide = show.stopVideo;
   const media = new THREE.Group();
   media.position.set(-RW / 2 + 0.23, 0, -9.1);
   media.rotation.y = FACE_IN;

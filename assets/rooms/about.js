@@ -2,7 +2,7 @@
  * bamboo and rattan, with the Perth skyline through the big window. */
 import * as THREE from "three";
 import { DOOR_ANGLES, NEAR, RD, RW, basic, box, canvasTex, createRoom, cyl, esc, fitText, interactables, mat, noise, profile, rand, rooms, safeUrl, showPanel, travelMap } from "./core.js";
-import { addPicture, loadInto, plankTex, plasterTex } from "./shared.js";
+import { addPicture, plankTex, plasterTex, textureLoader } from "./shared.js";
 
 /* ---------- Perth skyline, drawn for the big window ---------- */
 
@@ -204,20 +204,33 @@ function largePlaceholderTexture(def, index) {
 }
 
 /** A big wall frame with a mat. Shows a placeholder until the image file exists. */
+/**
+ * A big frame for the photo in def.src. w x h is the most room the frame may take; once the photo
+ * loads, the frame shrinks to the photo's own shape (centred in that space), so no photo is cropped.
+ */
 function addLargeFrame(parent, def, index, x, y, z, rotY, w, h) {
   const f = new THREE.Group();
   f.position.set(x, y, z);
   f.rotation.y = rotY;
   parent.add(f);
-  box(w, h, 0.07, mat(0xb98b5e, { roughness: 0.55 }), 0, 0, 0, f);
-  box(w - 0.14, h - 0.14, 0.074, mat(0xfbf8f1, { roughness: 0.9 }), 0, 0, 0, f);
+  const outer = box(w, h, 0.07, mat(0xb98b5e, { roughness: 0.55 }), 0, 0, 0, f);
+  const matBoard = box(w - 0.14, h - 0.14, 0.074, mat(0xfbf8f1, { roughness: 0.9 }), 0, 0, 0, f);
   const pw = w - 0.4, ph = h - 0.4;
   const tex = largePlaceholderTexture(def, index);
   const pm = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25, roughness: 0.9 });
   const pic = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), pm);
   pic.position.z = 0.04;
   f.add(pic);
-  loadInto(pm, def.src, pw / ph);
+  if (def.src) textureLoader.load(def.src, (t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    const a = t.image.width / t.image.height;
+    const fw = a > pw / ph ? pw : ph * a, fh = a > pw / ph ? pw / a : ph;   // the photo, as big as fits
+    pic.scale.set(fw / pw, fh / ph, 1);
+    outer.scale.set((fw + 0.4) / w, (fh + 0.4) / h, 1);
+    matBoard.scale.set((fw + 0.26) / (w - 0.14), (fh + 0.26) / (h - 0.14), 1);
+    pm.map = t; pm.emissiveMap = t; pm.needsUpdate = true;
+  }, undefined, () => {});
   interactables.push({
     mesh: pic, hint: "Look at picture", mat: pm, base: 0.25,
     open: () => showPanel({
@@ -581,9 +594,9 @@ export function buildAbout() {
     ctx.strokeStyle = "#cdbb9b"; ctx.lineWidth = 12; ctx.strokeRect(14, 14, w - 28, h - 28);
     noise(ctx, w, h, 0.07, 3000);
   });
-  const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.3), new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 }));
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.0), new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 }));
   rug.rotation.x = -Math.PI / 2;
-  rug.position.set(-0.3, 0.012, -8.7);
+  rug.position.set(0, 0.012, -8.7);   // in the middle, between the sofa and the armchairs
   g.add(rug);
 
   // bamboo sofa against the left wall, with charcoal cushions and blue-and-white pillows
@@ -600,36 +613,26 @@ export function buildAbout() {
     g.add(p);
   });
 
-  // round white coffee table with glass candle lanterns
-  const table = new THREE.Group();
-  table.position.set(-0.9, 0, -8.7);
-  g.add(table);
-  cyl(0.55, 0.55, 0.04, mat(0xf3f1ec, { roughness: 0.4 }), 0, 0.46, 0, table, 40);
-  [0, 2.1, 4.2].forEach((a) => {
-    const leg = cyl(0.022, 0.014, 0.46, mat(0xc8a06c, { roughness: 0.6 }), Math.cos(a) * 0.36, 0.22, Math.sin(a) * 0.36, table, 10);
-    leg.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12);
-  });
-  lantern(table, -0.15, 0.48, 0.05, 0.3);
-  lantern(table, 0.12, 0.48, -0.12, 0.22);
-  cyl(0.09, 0.06, 0.03, mat(0xdcd7cc), 0.3, 0.495, 0.15, table, 20);
-  room.obstacles.push({ x0: -1.5, x1: -0.3, z0: -9.3, z1: -8.1 });
-
-  // two bamboo armchairs facing the sofa
-  [[2.2, -7.3, -1.9], [2.2, -10.1, -1.25]].forEach(([x, z, r]) => {
+  // all the seating is against the walls, leaving the middle of the room open: the sofa on the
+  // left wall, and two armchairs facing it from the right wall with a side table between them
+  [-7.95, -9.45].forEach((z) => {
     const a = makeBambooSeat(0.72);
-    a.position.set(x, 0, z);
-    a.rotation.y = r;
+    a.position.set(3.45, 0, z);
+    a.rotation.y = -Math.PI / 2;
     g.add(a);
-    room.obstacles.push({ x0: x - 0.5, x1: x + 0.5, z0: z - 0.5, z1: z + 0.5 });
+    room.obstacles.push({ x0: 3.0, x1: 3.85, z0: z - 0.42, z1: z + 0.42 });
   });
-  const side = new THREE.Group();
-  side.position.set(2.2, 0, -8.7);
-  g.add(side);
-  cyl(0.25, 0.25, 0.03, mat(0xf3f1ec, { roughness: 0.4 }), 0, 0.5, 0, side, 28);
-  cyl(0.025, 0.025, 0.5, mat(0xc8a06c), 0, 0.25, 0, side, 10);
-  cyl(0.16, 0.16, 0.02, mat(0xc8a06c), 0, 0.01, 0, side, 20);
-  lantern(side, 0, 0.515, 0, 0.24);
-  room.obstacles.push({ x0: 1.9, x1: 2.5, z0: -9.0, z1: -8.4 });
+  // small round side tables with candle lanterns: at the far end of the sofa, and between the armchairs
+  [[-3.3, -10.25, 0.24], [3.45, -8.7, 0.2]].forEach(([x, z, lh]) => {
+    const side = new THREE.Group();
+    side.position.set(x, 0, z);
+    g.add(side);
+    cyl(0.25, 0.25, 0.03, mat(0xf3f1ec, { roughness: 0.4 }), 0, 0.5, 0, side, 28);
+    cyl(0.025, 0.025, 0.5, mat(0xc8a06c), 0, 0.25, 0, side, 10);
+    cyl(0.16, 0.16, 0.02, mat(0xc8a06c), 0, 0.01, 0, side, 20);
+    lantern(side, 0, 0.515, 0, lh);
+    room.obstacles.push({ x0: x - 0.3, x1: x + 0.3, z0: z - 0.3, z1: z + 0.3 });
+  });
 
   // black-framed glass display cabinet, its back against the door wall
   displayCabinet(g, 2.55, -NEAR);
@@ -640,17 +643,18 @@ export function buildAbout() {
   makePalm(g, 3.35, -12.25, 1.25);
   room.obstacles.push({ x0: 3.15, x1: 3.85, z0: -5.9, z1: -5.2 }, { x0: 3.0, x1: 3.7, z0: -12.6, z1: -11.9 });
 
-  // the family map on the door wall, left of the doorway as you face it, with its key beside it
-  // (pins come from data/travel-map.json)
+  // the family map across the door wall, from just short of the doorway to the corner, with its key
+  // underneath (pins come from data/travel-map.json)
+  const MAP_W = 2.72, MAP_X = -(0.94 + 0.12 + 0.05 + MAP_W / 2);   // a 12 cm gap after the door frame
   const mapWall = new THREE.Group();
-  mapWall.position.set(-2.0, 1.68, -NEAR - 0.02);
+  mapWall.position.set(MAP_X, 2.05, -NEAR - 0.02);
   mapWall.rotation.y = Math.PI;   // facing into the room
   g.add(mapWall);
-  worldMap(mapWall, 1.6);
+  const { H: mapH } = worldMap(mapWall, MAP_W);
   const keyG = new THREE.Group();
-  keyG.position.set(1.27, 0.02, 0);   // to the right of the map as you look at it
   mapWall.add(keyG);
-  mapKey(keyG, 0.6);
+  const keyH = mapKey(keyG, 0.62);
+  keyG.position.set(0, -mapH / 2 - 0.05 - 0.06 - keyH / 2, 0);   // under the map's frame
 
   // floor lamp in the back corner, by the window
   const lamp = new THREE.Group();
@@ -661,8 +665,8 @@ export function buildAbout() {
   cyl(0.18, 0.25, 0.3, new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffe2a8, emissiveIntensity: 0.7 }), 0, 1.65, 0, lamp, 24);
   room.obstacles.push({ x0: -3.75, x1: -3.35, z0: -12.5, z1: -12.1 });
 
-  // a woven rattan pendant over the coffee table, and small flush lights elsewhere
-  rattanPendant(g, -0.9, H, -8.7);
+  // a woven rattan pendant over the middle of the room, and small flush lights elsewhere
+  rattanPendant(g, 0, H, -8.7);
   [[1.6, -7.2], [0, -10.9]].forEach(([x, z]) => {
     const d = new THREE.Mesh(new THREE.CircleGeometry(0.22, 28), basic(0xfffaf0));
     d.rotation.x = Math.PI / 2;
@@ -672,24 +676,27 @@ export function buildAbout() {
 
   // frames: gallery wall on the right, row above the sofa on the left
   const frameStyle = { bg: "#fbf8f1", ink: "#2b2b2b", sub: "#5a5a5a", edge: "#c7a97a", frame: 0xf4efe6, mat: 0xffffff, glow: 0.25 };
-  // small frames: two between the big ones on the right, one pair flanking the sofa picture, one pair beside the window
+  // every frame's middle is at the same height (FRAME_Y); the pair on the right wall is stacked
+  // around it. Small frames: two between the big ones on the right, a portrait pair either side of
+  // the sofa picture, and a pair beside the window. [x, y, z, turn, portrait]
+  const FRAME_Y = 1.85;
   const slots = [
-    [3.96, 2.2, -8.7, -Math.PI / 2], [3.96, 1.45, -8.7, -Math.PI / 2],
-    [-3.96, 1.85, -6.3, Math.PI / 2], [-3.96, 1.85, -11.6, Math.PI / 2],
-    [-3.3, 2.0, -(NEAR + RD) + 0.03, 0], [3.3, 2.0, -(NEAR + RD) + 0.03, 0],
+    [3.96, FRAME_Y + 0.38, -8.7, -Math.PI / 2], [3.96, FRAME_Y - 0.38, -8.7, -Math.PI / 2],
+    [-3.96, FRAME_Y, -6.3, Math.PI / 2, true], [-3.96, FRAME_Y, -11.25, Math.PI / 2, true],
+    [-3.3, FRAME_Y, -(NEAR + RD) + 0.03, 0], [3.3, FRAME_Y, -(NEAR + RD) + 0.03, 0],
   ];
   const frames = (profile.about && profile.about.frames) || [];
   frames.slice(0, slots.length).forEach((def, i) => {
-    const [x, y, z, r] = slots[i];
-    addPicture(g, def, x, y, z, r, 0.9, 0.68, frameStyle);
+    const [x, y, z, r, portrait] = slots[i];
+    addPicture(g, def, x, y, z, r, portrait ? 0.68 : 0.9, portrait ? 0.9 : 0.68, frameStyle);
   });
 
   // large frames: two on the right wall, one over the sofa
   const largeFrames = (profile.about && profile.about.largeFrames) || [];
   const largeSlots = [
-    [3.95, 1.85, -6.9, -Math.PI / 2, 2.0, 1.4],
-    [3.95, 1.85, -10.5, -Math.PI / 2, 2.0, 1.4],
-    [-3.95, 2.0, -8.7, Math.PI / 2, 2.4, 1.3],
+    [3.95, FRAME_Y, -6.9, -Math.PI / 2, 2.0, 1.4],
+    [3.95, FRAME_Y, -10.5, -Math.PI / 2, 2.0, 1.4],
+    [-3.95, FRAME_Y, -8.7, Math.PI / 2, 2.4, 1.7],   // over the sofa: room for a wide or a 4:3 photo
   ];
   largeFrames.slice(0, largeSlots.length).forEach((def, i) => {
     const [x, y, z, r, w, h] = largeSlots[i];
@@ -698,7 +705,7 @@ export function buildAbout() {
 
   // lights: a warm ceiling light and daylight from the window
   const ceilLight = new THREE.PointLight(0xfff0dc, 12, 12, 2);
-  ceilLight.position.set(-0.9, 1.6, -8.7);   // just under the rattan pendant, so the shade isn't lit from inside
+  ceilLight.position.set(0, 1.6, -8.7);   // just under the rattan pendant, so the shade isn't lit from inside
   g.add(ceilLight);
   const dayLight = new THREE.PointLight(0xe3f0ff, 9, 9, 2);
   dayLight.position.set(0, 1.7, -11.6);
