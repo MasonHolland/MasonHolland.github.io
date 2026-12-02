@@ -1,16 +1,16 @@
 {
   "source": "goodreads",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "currentlyReading": [
     {
-      "id": "126918599",
-      "title": "Empire of the Damned",
-      "series": "Empire of the Vampire",
-      "seriesNo": 2,
-      "author": "Jay Kristoff",
-      "link": "https://www.goodreads.com/book/show/126918599",
-      "cover": "assets/books/covers/126918599.jpg",
-      "genre": "Fantasy"
+      "id": "18966806",
+      "title": "Morning Star",
+      "series": "Red Rising Saga",
+      "seriesNo": 3,
+      "author": "Pierce Brown",
+      "link": "https://www.goodreads.com/book/show/18966806",
+      "cover": "assets/books/covers/18966806.jpg",
+      "genre": "Science fiction"
     },
     {
       "id": "243051476",
@@ -1977,6 +1977,18 @@
     }
   ],
   "books": [
+    {
+      "id": "126918599",
+      "title": "Empire of the Damned",
+      "author": "Jay Kristoff",
+      "series": "Empire of the Vampire",
+      "seriesNo": 2,
+      "rating": 0,
+      "dateRead": "",
+      "seen": "2026-12-02",
+      "link": "https://www.goodreads.com/book/show/126918599",
+      "genre": "Fantasy"
+    },
     {
       "id": "52454426",
       "title": "Devolution: A Firsthand Account of the Rainier Sasquatch Massacre",
