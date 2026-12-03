@@ -1,7 +1,21 @@
 {
   "source": "steam+psn",
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "games": [
+    {
+      "platform": "psn",
+      "id": "PPSA04998_00",
+      "title": "ARC Raiders",
+      "hours": 235.8,
+      "lastPlayed": "2026-12-03",
+      "cover": "assets/covers/psn-ab370bb6ae.jpg",
+      "trophies": {
+        "earned": 51,
+        "total": 51,
+        "progress": 100
+      },
+      "thumb": "assets/covers/small/psn-ab370bb6ae.jpg"
+    },
     {
       "platform": "steam",
       "id": "632360",
@@ -57,20 +71,6 @@
         "progress": 100
       },
       "thumb": "assets/covers/small/psn-e4db859b18.jpg"
-    },
-    {
-      "platform": "psn",
-      "id": "PPSA04998_00",
-      "title": "ARC Raiders",
-      "hours": 232.6,
-      "lastPlayed": "2026-11-26",
-      "cover": "assets/covers/psn-ab370bb6ae.jpg",
-      "trophies": {
-        "earned": 51,
-        "total": 51,
-        "progress": 100
-      },
-      "thumb": "assets/covers/small/psn-ab370bb6ae.jpg"
     },
     {
       "platform": "steam",
