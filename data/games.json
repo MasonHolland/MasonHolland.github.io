@@ -1,7 +1,35 @@
 {
   "source": "steam+psn",
-  "updated": "2026-12-03",
+  "updated": "2026-12-05",
   "games": [
+    {
+      "platform": "psn",
+      "id": "PPSA19867_00",
+      "title": "Dragon's Dogma 2",
+      "hours": 11.3,
+      "lastPlayed": "2026-12-04",
+      "cover": "assets/covers/psn-ea8b9e8323.jpg",
+      "trophies": {
+        "earned": 4,
+        "total": 61,
+        "progress": 4
+      },
+      "thumb": "assets/covers/small/psn-ea8b9e8323.jpg"
+    },
+    {
+      "platform": "psn",
+      "id": "PPSA03974_00",
+      "title": "Cyberpunk 2077",
+      "hours": 7.2,
+      "lastPlayed": "2026-12-04",
+      "cover": "assets/covers/psn-6eb54f965f.jpg",
+      "trophies": {
+        "earned": 2,
+        "total": 58,
+        "progress": 2
+      },
+      "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
+    },
     {
       "platform": "psn",
       "id": "PPSA04998_00",
@@ -720,20 +748,6 @@
         "progress": 7
       },
       "thumb": "assets/covers/small/steam-0fd1765cf5.jpg"
-    },
-    {
-      "platform": "psn",
-      "id": "PPSA19867_00",
-      "title": "Dragon's Dogma 2",
-      "hours": 11.3,
-      "lastPlayed": "2024-04-03",
-      "cover": "assets/covers/psn-ea8b9e8323.jpg",
-      "trophies": {
-        "earned": 4,
-        "total": 61,
-        "progress": 4
-      },
-      "thumb": "assets/covers/small/psn-ea8b9e8323.jpg"
     },
     {
       "platform": "steam",
