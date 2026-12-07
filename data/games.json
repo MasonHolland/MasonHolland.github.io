@@ -1,7 +1,21 @@
 {
   "source": "steam+psn",
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "games": [
+    {
+      "platform": "psn",
+      "id": "PPSA03974_00",
+      "title": "Cyberpunk 2077",
+      "hours": 13,
+      "lastPlayed": "2026-12-06",
+      "cover": "assets/covers/psn-6eb54f965f.jpg",
+      "trophies": {
+        "earned": 3,
+        "total": 58,
+        "progress": 3
+      },
+      "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
+    },
     {
       "platform": "steam",
       "id": "632360",
@@ -15,20 +29,6 @@
         "progress": 32
       },
       "thumb": "assets/covers/small/steam-c7b763f5a4.jpg"
-    },
-    {
-      "platform": "psn",
-      "id": "PPSA03974_00",
-      "title": "Cyberpunk 2077",
-      "hours": 10.5,
-      "lastPlayed": "2026-12-05",
-      "cover": "assets/covers/psn-6eb54f965f.jpg",
-      "trophies": {
-        "earned": 3,
-        "total": 58,
-        "progress": 3
-      },
-      "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
     },
     {
       "platform": "psn",
