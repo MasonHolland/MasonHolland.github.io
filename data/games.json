@@ -1,13 +1,27 @@
 {
   "source": "steam+psn",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "games": [
+    {
+      "platform": "steam",
+      "id": "632360",
+      "title": "Risk of Rain 2",
+      "hours": 82.9,
+      "lastPlayed": "2026-12-07",
+      "cover": "assets/covers/steam-c7b763f5a4.jpg",
+      "achievements": {
+        "earned": 67,
+        "total": 205,
+        "progress": 33
+      },
+      "thumb": "assets/covers/small/steam-c7b763f5a4.jpg"
+    },
     {
       "platform": "psn",
       "id": "PPSA03974_00",
       "title": "Cyberpunk 2077",
-      "hours": 13,
-      "lastPlayed": "2026-12-06",
+      "hours": 14.1,
+      "lastPlayed": "2026-12-07",
       "cover": "assets/covers/psn-6eb54f965f.jpg",
       "trophies": {
         "earned": 3,
@@ -15,20 +29,6 @@
         "progress": 3
       },
       "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
-    },
-    {
-      "platform": "steam",
-      "id": "632360",
-      "title": "Risk of Rain 2",
-      "hours": 80.8,
-      "lastPlayed": "2026-12-05",
-      "cover": "assets/covers/steam-c7b763f5a4.jpg",
-      "achievements": {
-        "earned": 65,
-        "total": 205,
-        "progress": 32
-      },
-      "thumb": "assets/covers/small/steam-c7b763f5a4.jpg"
     },
     {
       "platform": "psn",
@@ -1702,8 +1702,8 @@
       "cover": "assets/covers/steam-3055db72a0.jpg",
       "achievements": {
         "earned": 25,
-        "total": 134,
-        "progress": 19
+        "total": 140,
+        "progress": 18
       },
       "thumb": "assets/covers/small/steam-3055db72a0.jpg"
     },
