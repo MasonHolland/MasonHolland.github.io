@@ -1,7 +1,35 @@
 {
   "source": "steam+psn",
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "games": [
+    {
+      "platform": "steam",
+      "id": "892970",
+      "title": "Valheim",
+      "hours": 1490.5,
+      "lastPlayed": "2026-12-09",
+      "cover": "assets/covers/steam-2c6698ddcd.jpg",
+      "achievements": {
+        "earned": 18,
+        "total": 53,
+        "progress": 34
+      },
+      "thumb": "assets/covers/small/steam-2c6698ddcd.jpg"
+    },
+    {
+      "platform": "psn",
+      "id": "PPSA03974_00",
+      "title": "Cyberpunk 2077",
+      "hours": 15.4,
+      "lastPlayed": "2026-12-08",
+      "cover": "assets/covers/psn-6eb54f965f.jpg",
+      "trophies": {
+        "earned": 3,
+        "total": 58,
+        "progress": 3
+      },
+      "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
+    },
     {
       "platform": "steam",
       "id": "632360",
@@ -15,20 +43,6 @@
         "progress": 33
       },
       "thumb": "assets/covers/small/steam-c7b763f5a4.jpg"
-    },
-    {
-      "platform": "psn",
-      "id": "PPSA03974_00",
-      "title": "Cyberpunk 2077",
-      "hours": 14.1,
-      "lastPlayed": "2026-12-07",
-      "cover": "assets/covers/psn-6eb54f965f.jpg",
-      "trophies": {
-        "earned": 3,
-        "total": 58,
-        "progress": 3
-      },
-      "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
     },
     {
       "platform": "psn",
@@ -99,20 +113,6 @@
         "progress": 100
       },
       "thumb": "assets/covers/small/psn-e4db859b18.jpg"
-    },
-    {
-      "platform": "steam",
-      "id": "892970",
-      "title": "Valheim",
-      "hours": 1490.5,
-      "lastPlayed": "2026-11-25",
-      "cover": "assets/covers/steam-2c6698ddcd.jpg",
-      "achievements": {
-        "earned": 18,
-        "total": 53,
-        "progress": 34
-      },
-      "thumb": "assets/covers/small/steam-2c6698ddcd.jpg"
     },
     {
       "platform": "psn",
