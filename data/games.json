@@ -1,18 +1,46 @@
 {
   "source": "steam+psn",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "games": [
+    {
+      "platform": "psn",
+      "id": "PPSA04998_00",
+      "title": "ARC Raiders",
+      "hours": 237.6,
+      "lastPlayed": "2026-12-10",
+      "cover": "assets/covers/psn-ab370bb6ae.jpg",
+      "trophies": {
+        "earned": 51,
+        "total": 51,
+        "progress": 100
+      },
+      "thumb": "assets/covers/small/psn-ab370bb6ae.jpg"
+    },
+    {
+      "platform": "psn",
+      "id": "PPSA29920_00",
+      "title": "Aliens: Fireteam Elite 2",
+      "hours": 11.1,
+      "lastPlayed": "2026-12-10",
+      "cover": "assets/covers/psn-c1259d982c.jpg",
+      "trophies": {
+        "earned": 8,
+        "total": 31,
+        "progress": 14
+      },
+      "thumb": "assets/covers/small/psn-c1259d982c.jpg"
+    },
     {
       "platform": "steam",
       "id": "892970",
       "title": "Valheim",
-      "hours": 1490.5,
+      "hours": 1492.4,
       "lastPlayed": "2026-12-09",
       "cover": "assets/covers/steam-2c6698ddcd.jpg",
       "achievements": {
-        "earned": 18,
+        "earned": 19,
         "total": 53,
-        "progress": 34
+        "progress": 36
       },
       "thumb": "assets/covers/small/steam-2c6698ddcd.jpg"
     },
@@ -20,8 +48,8 @@
       "platform": "psn",
       "id": "PPSA03974_00",
       "title": "Cyberpunk 2077",
-      "hours": 15.4,
-      "lastPlayed": "2026-12-08",
+      "hours": 16.9,
+      "lastPlayed": "2026-12-09",
       "cover": "assets/covers/psn-6eb54f965f.jpg",
       "trophies": {
         "earned": 3,
@@ -57,34 +85,6 @@
         "progress": 4
       },
       "thumb": "assets/covers/small/psn-ea8b9e8323.jpg"
-    },
-    {
-      "platform": "psn",
-      "id": "PPSA04998_00",
-      "title": "ARC Raiders",
-      "hours": 235.8,
-      "lastPlayed": "2026-12-03",
-      "cover": "assets/covers/psn-ab370bb6ae.jpg",
-      "trophies": {
-        "earned": 51,
-        "total": 51,
-        "progress": 100
-      },
-      "thumb": "assets/covers/small/psn-ab370bb6ae.jpg"
-    },
-    {
-      "platform": "psn",
-      "id": "PPSA29920_00",
-      "title": "Aliens: Fireteam Elite 2",
-      "hours": 9.5,
-      "lastPlayed": "2026-11-28",
-      "cover": "assets/covers/psn-c1259d982c.jpg",
-      "trophies": {
-        "earned": 4,
-        "total": 31,
-        "progress": 6
-      },
-      "thumb": "assets/covers/small/psn-c1259d982c.jpg"
     },
     {
       "platform": "psn",
