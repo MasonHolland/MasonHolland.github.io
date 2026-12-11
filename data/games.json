@@ -1,7 +1,21 @@
 {
   "source": "steam+psn",
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "games": [
+    {
+      "platform": "psn",
+      "id": "PPSA03974_00",
+      "title": "Cyberpunk 2077",
+      "hours": 19.6,
+      "lastPlayed": "2026-12-11",
+      "cover": "assets/covers/psn-6eb54f965f.jpg",
+      "trophies": {
+        "earned": 4,
+        "total": 58,
+        "progress": 6
+      },
+      "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
+    },
     {
       "platform": "psn",
       "id": "PPSA04998_00",
@@ -43,20 +57,6 @@
         "progress": 36
       },
       "thumb": "assets/covers/small/steam-2c6698ddcd.jpg"
-    },
-    {
-      "platform": "psn",
-      "id": "PPSA03974_00",
-      "title": "Cyberpunk 2077",
-      "hours": 16.9,
-      "lastPlayed": "2026-12-09",
-      "cover": "assets/covers/psn-6eb54f965f.jpg",
-      "trophies": {
-        "earned": 3,
-        "total": 58,
-        "progress": 3
-      },
-      "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
     },
     {
       "platform": "steam",
@@ -1073,7 +1073,7 @@
     {
       "platform": "psn",
       "id": "CUSA09311_00",
-      "title": "Assassin's Creed® Odyssey",
+      "title": "Assassin's Creed Odyssey",
       "hours": 10.6,
       "lastPlayed": "2023-08-13",
       "cover": "assets/covers/psn-c772c9401f.jpg",
@@ -1702,7 +1702,7 @@
       "cover": "assets/covers/steam-3055db72a0.jpg",
       "achievements": {
         "earned": 25,
-        "total": 140,
+        "total": 141,
         "progress": 18
       },
       "thumb": "assets/covers/small/steam-3055db72a0.jpg"
