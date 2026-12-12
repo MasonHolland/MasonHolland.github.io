@@ -1,18 +1,18 @@
 {
   "source": "steam+psn",
-  "updated": "2026-12-11",
+  "updated": "2026-12-12",
   "games": [
     {
       "platform": "psn",
       "id": "PPSA03974_00",
       "title": "Cyberpunk 2077",
-      "hours": 19.6,
-      "lastPlayed": "2026-12-11",
+      "hours": 23.5,
+      "lastPlayed": "2026-12-12",
       "cover": "assets/covers/psn-6eb54f965f.jpg",
       "trophies": {
-        "earned": 4,
+        "earned": 7,
         "total": 58,
-        "progress": 6
+        "progress": 11
       },
       "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
     },
