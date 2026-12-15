@@ -1,16 +1,14 @@
 {
   "source": "goodreads",
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "currentlyReading": [
     {
-      "id": "18966806",
-      "title": "Morning Star",
-      "series": "Red Rising Saga",
-      "seriesNo": 3,
-      "author": "Pierce Brown",
-      "link": "https://www.goodreads.com/book/show/18966806",
-      "cover": "assets/books/covers/18966806.jpg",
-      "genre": "Science fiction"
+      "id": "58690362",
+      "title": "Scary Smart: The Future of Artificial Intelligence and How You Can Save Our World",
+      "author": "Mo Gawdat",
+      "link": "https://www.goodreads.com/book/show/58690362",
+      "cover": "assets/books/covers/58690362.jpg",
+      "genre": "Science & nature"
     },
     {
       "id": "243051476",
@@ -80,6 +78,12 @@
     }
   ],
   "wantToRead": [
+    {
+      "id": "123163998",
+      "title": "The Last Contract of Isako",
+      "author": "Fonda Lee",
+      "link": "https://www.goodreads.com/book/show/123163998"
+    },
     {
       "id": "55618299",
       "title": "Reminiscence of a stock operator",
@@ -1977,6 +1981,18 @@
     }
   ],
   "books": [
+    {
+      "id": "18966806",
+      "title": "Morning Star",
+      "author": "Pierce Brown",
+      "series": "Red Rising Saga",
+      "seriesNo": 3,
+      "rating": 0,
+      "dateRead": "",
+      "seen": "2026-12-15",
+      "link": "https://www.goodreads.com/book/show/18966806",
+      "genre": "Science fiction"
+    },
     {
       "id": "126918599",
       "title": "Empire of the Damned",
