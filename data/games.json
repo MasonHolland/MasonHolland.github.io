@@ -1,13 +1,13 @@
 {
   "source": "steam+psn",
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "games": [
     {
       "platform": "psn",
       "id": "PPSA01413_00",
       "title": "HELLDIVERS™ 2",
-      "hours": 294.1,
-      "lastPlayed": "2026-12-21",
+      "hours": 295.2,
+      "lastPlayed": "2026-12-26",
       "cover": "assets/covers/psn-b425ee3e40.jpg",
       "trophies": {
         "earned": 39,
@@ -20,13 +20,13 @@
       "platform": "psn",
       "id": "PPSA03974_00",
       "title": "Cyberpunk 2077",
-      "hours": 44.1,
-      "lastPlayed": "2026-12-21",
+      "hours": 45.4,
+      "lastPlayed": "2026-12-26",
       "cover": "assets/covers/psn-6eb54f965f.jpg",
       "trophies": {
-        "earned": 11,
+        "earned": 12,
         "total": 58,
-        "progress": 17
+        "progress": 18
       },
       "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
     },
