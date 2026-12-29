@@ -4,6 +4,34 @@
   "games": [
     {
       "platform": "psn",
+      "id": "PPSA01413_00",
+      "title": "HELLDIVERS™ 2",
+      "hours": 297.1,
+      "lastPlayed": "2026-12-29",
+      "cover": "assets/covers/psn-b425ee3e40.jpg",
+      "trophies": {
+        "earned": 39,
+        "total": 39,
+        "progress": 100
+      },
+      "thumb": "assets/covers/small/psn-b425ee3e40.jpg"
+    },
+    {
+      "platform": "psn",
+      "id": "PPSA03974_00",
+      "title": "Cyberpunk 2077",
+      "hours": 50.8,
+      "lastPlayed": "2026-12-29",
+      "cover": "assets/covers/psn-6eb54f965f.jpg",
+      "trophies": {
+        "earned": 12,
+        "total": 58,
+        "progress": 18
+      },
+      "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
+    },
+    {
+      "platform": "psn",
       "id": "PPSA04998_00",
       "title": "ARC Raiders",
       "hours": 239.5,
@@ -15,34 +43,6 @@
         "progress": 100
       },
       "thumb": "assets/covers/small/psn-ab370bb6ae.jpg"
-    },
-    {
-      "platform": "psn",
-      "id": "PPSA03974_00",
-      "title": "Cyberpunk 2077",
-      "hours": 45.6,
-      "lastPlayed": "2026-12-27",
-      "cover": "assets/covers/psn-6eb54f965f.jpg",
-      "trophies": {
-        "earned": 12,
-        "total": 58,
-        "progress": 18
-      },
-      "thumb": "assets/covers/small/psn-6eb54f965f.jpg"
-    },
-    {
-      "platform": "psn",
-      "id": "PPSA01413_00",
-      "title": "HELLDIVERS™ 2",
-      "hours": 295.2,
-      "lastPlayed": "2026-12-26",
-      "cover": "assets/covers/psn-b425ee3e40.jpg",
-      "trophies": {
-        "earned": 39,
-        "total": 39,
-        "progress": 100
-      },
-      "thumb": "assets/covers/small/psn-b425ee3e40.jpg"
     },
     {
       "platform": "psn",
