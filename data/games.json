@@ -1,13 +1,27 @@
 {
   "source": "steam+psn",
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "games": [
+    {
+      "platform": "steam",
+      "id": "892970",
+      "title": "Valheim",
+      "hours": 1494.9,
+      "lastPlayed": "2026-12-30",
+      "cover": "assets/covers/steam-2c6698ddcd.jpg",
+      "achievements": {
+        "earned": 19,
+        "total": 53,
+        "progress": 36
+      },
+      "thumb": "assets/covers/small/steam-2c6698ddcd.jpg"
+    },
     {
       "platform": "psn",
       "id": "PPSA01413_00",
       "title": "HELLDIVERS™ 2",
-      "hours": 297.1,
-      "lastPlayed": "2026-12-29",
+      "hours": 298.4,
+      "lastPlayed": "2026-12-30",
       "cover": "assets/covers/psn-b425ee3e40.jpg",
       "trophies": {
         "earned": 39,
@@ -57,20 +71,6 @@
         "progress": 15
       },
       "thumb": "assets/covers/small/psn-c1259d982c.jpg"
-    },
-    {
-      "platform": "steam",
-      "id": "892970",
-      "title": "Valheim",
-      "hours": 1492.4,
-      "lastPlayed": "2026-12-09",
-      "cover": "assets/covers/steam-2c6698ddcd.jpg",
-      "achievements": {
-        "earned": 19,
-        "total": 53,
-        "progress": 36
-      },
-      "thumb": "assets/covers/small/steam-2c6698ddcd.jpg"
     },
     {
       "platform": "steam",
